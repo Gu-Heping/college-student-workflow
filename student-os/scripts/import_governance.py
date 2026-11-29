@@ -400,11 +400,92 @@ def _brace_balance_issue(body: str) -> tuple[int, int, str] | None:
     return None
 
 
+def _append_brace_unbalanced_item(
+    items: list[dict[str, object]],
+    *,
+    line_number: int,
+    column: int,
+    body: str,
+    excerpt: str,
+    span_kind: str,
+) -> None:
+    issue = _brace_balance_issue(body)
+    if issue is None:
+        return
+    opens, closes, reason = issue
+    items.append(
+        {
+            "line": line_number,
+            "column": column,
+            "reason": reason,
+            "open_braces": opens,
+            "close_braces": closes,
+            "span_kind": span_kind,
+            "excerpt": excerpt,
+        }
+    )
+
+
+def _next_unescaped_display_delimiter(line: str, start: int) -> int:
+    cursor = start
+    while cursor < len(line):
+        index = line.find("$$", cursor)
+        if index == -1:
+            return -1
+        if index > 0 and line[index - 1] == "\\":
+            cursor = index + 2
+            continue
+        return index
+    return -1
+
+
 def latex_math_span_brace_unbalanced_lines(text: str, *, max_items: int | None = 8) -> list[dict[str, object]]:
     items: list[dict[str, object]] = []
+    display_open_line: int | None = None
+    display_open_column: int | None = None
+    display_body_parts: list[str] = []
+    display_excerpt_parts: list[str] = []
+
+    def close_display_if_needed() -> bool:
+        nonlocal display_open_line, display_open_column, display_body_parts, display_excerpt_parts
+        if display_open_line is None or display_open_column is None:
+            return False
+        before = len(items)
+        body = "".join(display_body_parts)
+        excerpt = "\n".join(display_excerpt_parts)
+        if len(excerpt) > 160:
+            excerpt = excerpt[:157] + "..."
+        _append_brace_unbalanced_item(
+            items,
+            line_number=display_open_line,
+            column=display_open_column,
+            body=body,
+            excerpt=excerpt,
+            span_kind="display",
+        )
+        display_open_line = None
+        display_open_column = None
+        display_body_parts = []
+        display_excerpt_parts = []
+        return len(items) > before
+
     for line_number, line in _iter_plain_lines(text):
         cursor = 0
         while cursor < len(line):
+            if display_open_line is not None:
+                close_at = _next_unescaped_display_delimiter(line, cursor)
+                if close_at == -1:
+                    display_body_parts.append(line[cursor:] + "\n")
+                    display_excerpt_parts.append(line.strip())
+                    break
+                display_body_parts.append(line[cursor:close_at])
+                display_excerpt_parts.append(line.strip())
+                close_display_if_needed()
+                if max_items is not None and len(items) >= max_items:
+                    return items
+                cursor = close_at + 2
+                continue
+
             start = line.find("$", cursor)
             if start == -1:
                 break
@@ -412,6 +493,10 @@ def latex_math_span_brace_unbalanced_lines(text: str, *, max_items: int | None =
                 cursor = start + 1
                 continue
             if start + 1 < len(line) and line[start + 1] == "$":
+                display_open_line = line_number
+                display_open_column = start + 1
+                display_body_parts = []
+                display_excerpt_parts = [line.strip()]
                 cursor = start + 2
                 continue
             end = start + 1
@@ -425,20 +510,18 @@ def latex_math_span_brace_unbalanced_lines(text: str, *, max_items: int | None =
             if end + 1 < len(line) and line[end + 1] == "$":
                 cursor = end + 2
                 continue
-            body = line[start + 1 : end]
-            issue = _brace_balance_issue(body)
-            if issue is not None:
-                opens, closes, reason = issue
-                items.append(
-                    {
-                        "line": line_number,
-                        "column": start + 1,
-                        "reason": reason,
-                        "open_braces": opens,
-                        "close_braces": closes,
-                        "excerpt": line[max(0, start - 40) : min(len(line), end + 41)],
-                    }
-                )
+            before = len(items)
+            _append_brace_unbalanced_item(
+                items,
+                line_number=line_number,
+                column=start + 1,
+                body=line[start + 1 : end],
+                excerpt=line[max(0, start - 40) : min(len(line), end + 41)],
+                span_kind="inline",
+            )
+            if len(items) > before:
+                if max_items is not None and len(items) >= max_items:
+                    return items
                 break
             cursor = end + 1
         if max_items is not None and len(items) >= max_items:

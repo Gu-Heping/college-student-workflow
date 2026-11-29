@@ -475,7 +475,10 @@ def risk_line_patterns(code: str) -> list[re.Pattern[str]]:
         "latex-binom-fragment": [r"\\binom\b"],
         "latex-left-right-unbalanced": [r"\\(?:left|right)\b"],
         "latex-array-column-mismatch": [r"\\begin\{array\}"],
-        "latex-math-span-brace-unbalanced": [r"(?<!\\)(?<!\$)\$(?!\$).*?(?<!\\)(?<!\$)\$(?!\$)"],
+        "latex-math-span-brace-unbalanced": [
+            r"(?<!\\)(?<!\$)\$(?!\$).*?(?<!\\)(?<!\$)\$(?!\$)",
+            r"(?<!\\)\$\$",
+        ],
         "latex-array-wrapper-malformed": [r"\\begin\{array\}\s*\{[^}]*\}\s*\{"],
         "obsidian-inline-array-render-risk": [r"(?<!\\)\$.*\\begin\{(?:array|matrix|[pbvBV]?matrix)\}.*(?<!\\)\$"],
         "display-math-delimiter-not-standalone": [r"(?<!\\)\$\$"],
@@ -667,8 +670,8 @@ def risk_metadata(code: str) -> dict[str, object]:
             "confidence": "high",
             "actionability": "localized-render-repair",
             "safe_fix_kind": "repair-local-math-span-brace-structure",
-            "description": "An inline math span has obvious unbalanced braces, which usually renders literally or breaks the nearby formula.",
-            "suggestion": "Inspect only the reported math span and remove or add the local brace that is clearly unmatched; do not rewrite unrelated content.",
+            "description": "A math span ($...$ or $$...$$) has obvious unbalanced braces, which usually renders literally or breaks the nearby formula.",
+            "suggestion": "Inspect only the reported math span (including multi-line display blocks) and remove or add the local brace that is clearly unmatched; do not rewrite unrelated content.",
         },
         "latex-array-wrapper-malformed": {
             "severity": "error",

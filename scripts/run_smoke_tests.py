@@ -1521,6 +1521,43 @@ def verify_mineru_v1_repair_rules() -> None:
     )
     if any(item["code"] == "display-math-delimiter-not-standalone" for item in repair_module.diagnose_import_risks(clean_display_math)):
         raise AssertionError("Standalone display math delimiters should not be flagged")
+    display_brace_broken = (
+        "---\n"
+        "import_method: mineru-agent-v1\n"
+        "---\n"
+        "\n"
+        "$$\n"
+        "\\left( { \\begin{array}{cc} 1 & 0 \\\\ 0 & 1 \\end{array} \\right)\n"
+        "$$\n"
+    )
+    display_brace_risk = next(
+        (
+            item
+            for item in repair_module.diagnose_import_risks(display_brace_broken)
+            if item["code"] == "latex-math-span-brace-unbalanced"
+        ),
+        None,
+    )
+    if display_brace_risk is None or display_brace_risk.get("count") != 1:
+        raise AssertionError(
+            "Display math missing a close brace must be flagged as latex-math-span-brace-unbalanced: "
+            f"{display_brace_risk}"
+        )
+    display_brace_lines = display_brace_risk.get("lines") or []
+    if not display_brace_lines or display_brace_lines[0].get("span_kind") != "display":
+        raise AssertionError(f"Display brace risk should mark span_kind=display: {display_brace_risk}")
+    if display_brace_lines[0].get("reason") != "missing-close-brace":
+        raise AssertionError(f"Display brace risk should report missing-close-brace: {display_brace_risk}")
+    inline_same_bug = "$\\left( { \\begin{array}{cc} 1 & 0 \\\\ 0 & 1 \\end{array} \\right)$\n"
+    if not any(item["code"] == "latex-math-span-brace-unbalanced" for item in repair_module.diagnose_import_risks(inline_same_bug)):
+        raise AssertionError("The same missing brace in inline math should still be flagged")
+    display_brace_balanced = (
+        "$$\n"
+        "\\left( { \\begin{array}{cc} 1 & 0 \\\\ 0 & 1 \\end{array} } \\right)\n"
+        "$$\n"
+    )
+    if any(item["code"] == "latex-math-span-brace-unbalanced" for item in repair_module.diagnose_import_risks(display_brace_balanced)):
+        raise AssertionError("Balanced display math braces should not be flagged")
     inline_math_with_spaces = (
         "---\n"
         "import_method: mineru-agent-v1\n"

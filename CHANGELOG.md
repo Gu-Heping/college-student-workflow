@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `latex-math-span-brace-unbalanced` 现在也检查 `$$...$$` display 块（含多行），避免矩阵/array 少写 `}` 只在行内 `$...$` 能被抓到、display 里漏报的情况。
+- `exam_prep_check.py` 按与 `repair_import_check` 相同的 blocking 风险码转发 `diagnose_import_risks` 结果，不再因风险对象缺少 `severity` 字段而把 brace/定界符类 tripwire 全部吞掉。
+
 ### Changed
 
 - 备考质量改由 AI 按精简的 `exam-prep-execution-core.md` 写作要点与读回自审闭环负责；`exam_prep_check.py` 退回渲染/结构 tripwire（占位符、数学定界符、坏表、机器引用泄漏、自编题字样、例测来源标签重叠、脚手架/state），不再用栏目名、文风词或例题数量冒充教学质量。

@@ -27,6 +27,7 @@ from exam_prep_build import (
     prep_pack_files,
 )
 from import_governance import diagnose_import_risks
+from repair_import_queue import BLOCKING_RISKS
 
 
 REQUIRED_DOSSIER_FIELDS = (
@@ -273,7 +274,13 @@ def _validate_markdown(path: Path, *, required_type: str | None = None, human_fa
     if _has_inline_math_delimiter_space(text):
         issues.append(_issue("render-risk", path, "Inline math delimiters must be tight, e.g. $x$, not $ x $"))
     risks = diagnose_import_risks(text)
-    blocking = [risk for risk in risks if str(risk.get("severity")) == "error"]
+    # diagnose_import_risks rarely sets severity; treat the same blocking codes as
+    # repair_import_check (e.g. latex-math-span-brace-unbalanced on $$ blocks).
+    blocking = [
+        risk
+        for risk in risks
+        if str(risk.get("code", "")) in BLOCKING_RISKS or str(risk.get("severity")) == "error"
+    ]
     if blocking:
         codes = ", ".join(sorted({str(risk.get("code")) for risk in blocking}))
         issues.append(_issue("render-risk", path, f"Obsidian/Markdown render risks: {codes}"))

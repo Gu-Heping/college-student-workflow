@@ -492,6 +492,41 @@ def verify_quality_pass_and_render_fail(tmp_root: Path) -> None:
     if "render-risk" not in codes:
         raise AssertionError(f"Render-unsafe AI artifacts must fail quality check: {fail}")
 
+    # Restore a clean page, then inject the display-math missing-brace case that
+    # previously only failed in inline $...$ and was invisible to exam_prep_check.
+    clean = text
+    broken.write_text(
+        clean
+        + "\n$$\n"
+        + r"\left( { \begin{array}{cc} 1 & 0 \\ 0 & 1 \end{array} \right)"
+        + "\n$$\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    display_fail = run_student_script(
+        "exam_prep_check.py",
+        str(vault),
+        "--course",
+        "linear-algebra",
+        "--exam-scope",
+        "期末",
+        "--stage",
+        "final",
+        "--json",
+        cwd=ROOT,
+        expect_ok=False,
+    )
+    display_messages = " ".join(
+        str(issue.get("message", ""))
+        for issue in display_fail.get("issues", [])
+        if isinstance(issue, dict) and issue.get("code") == "render-risk"
+    )
+    if "latex-math-span-brace-unbalanced" not in display_messages:
+        raise AssertionError(
+            "Display math missing a close brace must fail exam_prep_check via "
+            f"latex-math-span-brace-unbalanced: {display_fail}"
+        )
+
 
 def verify_scope_specific_pack_names(tmp_root: Path) -> None:
     vault = tmp_root / "vault"

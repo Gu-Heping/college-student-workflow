@@ -1423,6 +1423,37 @@ def main() -> int:
         if valid_tail_payload.get("ok") is not True:
             raise AssertionError(f"Valid formulas ending with braces should pass mechanical review: {valid_tail_payload}")
 
+        display_brace = check_imports / "display缺括号.pdf.md"
+        write_text(
+            display_brace,
+            "---\n"
+            "source_file: display缺括号.pdf\n"
+            "repair_status: auto-repaired\n"
+            "verify_status: unverified\n"
+            "---\n"
+            "\n"
+            "$$\n"
+            "\\left( { \\begin{array}{cc} 1 & 0 \\\\ 0 & 1 \\end{array} \\right)\n"
+            "$$\n",
+        )
+        display_brace_payload = run_json(
+            "repair_import_check.py",
+            str(display_brace),
+            "--json",
+            cwd=check_vault,
+            expect_ok=False,
+        )
+        display_brace_codes = {
+            issue["code"]
+            for file_result in [display_brace_payload["recommended_file"]]  # type: ignore[index]
+            for issue in file_result["blocking_errors"]  # type: ignore[index]
+        }
+        if "latex-math-span-brace-unbalanced" not in display_brace_codes:
+            raise AssertionError(
+                "Display math missing a close brace must fail repair_import_check: "
+                f"{display_brace_payload}"
+            )
+
         verify_diagnostic_contract(Path(tmp) / "diagnostic-contract")
     print("OK import-repair-evals")
     return 0
