@@ -24,11 +24,13 @@ stage commands live in `commands/exam-prep-build.md` — not in checker source.
    Do not write hollow lines such as “pick the matching method on this page by
    keywords.” Adapt calculation, proof, argument, or evidence forms to the
    actual course.
-5. **Examples and self-tests.** Use past-paper questions; keep the two pools
-   disjoint; examples teach, self-tests independently check the same methods.
-   If the authentic pool is short, write fewer items and state the gap; never
-   fabricate questions to hit a count. Label concept demos as demos, not as
-   past papers or self-tests.
+5. **Examples and self-tests.** Default to past-paper questions; keep the two
+   pools disjoint; examples teach, self-tests independently check the same
+   methods. When the user explicitly authorizes teacher-listed or textbook
+   exercises, include only that agreed expansion and label those sources
+   accurately — never call them past papers. If the usable pool is short,
+   write fewer items and state the gap; never fabricate questions to hit a
+   count. Label concept demos as demos, not as past papers or self-tests.
 6. **Sources first.** Read textbook/lecture material and the real papers/answers
    before writing. A reference page is not an automatic edit target.
 
