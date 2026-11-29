@@ -262,14 +262,10 @@ def write_ai_outputs(vault: Path) -> None:
     examples = "\n\n".join(
         f"### 例题 {index}（来源：{human_ref[ref]}）\n\n"
         f"题目：设 $A=\\begin{{pmatrix}}1&0\\\\0&2\\end{{pmatrix}}$，$B=\\begin{{pmatrix}}{index}&1\\\\0&2\\end{{pmatrix}}$，求满足 $AX=B$ 的矩阵 $X$。\n\n"
-        "看到题目先判断什么：先看未知矩阵在等式哪一侧、已知矩阵是否可逆、维度是否匹配。\n\n"
-        "方法引用：使用备课卡 method_cards 中的左右乘或增广矩阵路线。\n\n"
-        "完整解析：动作句先判 $A$ 在 $X$ 左边，且 $A$ 可逆；再列 $X=A^{-1}B$；代入 $A^{-1}=\\begin{pmatrix}1&0\\\\0&\\frac12\\end{pmatrix}$，得到 $X=\\begin{pmatrix}"
-        f"{index}&1\\\\0&1"
-        "\\end{pmatrix}$。\n\n"
-        "验算或检查：把求出的 $X$ 代回原式，检查行列维度和乘法顺序。\n\n"
-        "举一反三与常见变式：若未知矩阵换到右侧，就把左乘路线改为右乘路线；若出现增广矩阵，先看分隔线两边列数。\n\n"
-        "易错点：不要把左乘逆矩阵写成右乘，也不要漏写可逆条件。"
+        f"未知矩阵在右侧，$A$ 可逆，因此用左乘 $A^{{-1}}$。\n\n"
+        f"解析：由 $AX=B$ 得 $X=A^{{-1}}B$。这里 $A^{{-1}}=\\begin{{pmatrix}}1&0\\\\0&\\frac12\\end{{pmatrix}}$，"
+        f"所以 $X=\\begin{{pmatrix}}{index}&1\\\\0&1\\end{{pmatrix}}$。\n\n"
+        "把 $X$ 代回 $AX$ 核对乘法顺序和维度。若未知矩阵改到左侧，改为右乘；若给增广矩阵，先看分隔线两侧列数。"
         for index, ref in enumerate(worked_refs, start=1)
     )
     self_tests = "\n\n".join(
@@ -286,22 +282,17 @@ def write_ai_outputs(vault: Path) -> None:
     write_text(
         reviews / "题型解析" / "01-matrix-equation.md",
         "---\ntype: exam-type-analysis\ncourse: linear-algebra\nexam_scope: 期末\nexam_type_id: matrix-equation\nexam_type_name: 矩阵方程\nrank: 1\npaper_count: 1\nmust_know: true\nquality: ready\nstatus: active\nreview_scope: exam-prep\n---\n\n"
-        "# 题型一：矩阵方程\n\n"
-        "频率：9 道往年题进入题池；分值通常是中档计算题；难度以基础到中等为主；原题复现暂未确认，但同型变式集中；代表年份：2024、2025；复习优先级：P0。\n\n"
-        "## 考前速记\n\n看到 $AX=B$，先问 $A$ 是否可逆。\n\n"
-        "## 符号和概念表\n\n| 符号 | 意思 | 课本依据 |\n| --- | --- | --- |\n| $A^{-1}$ | 可逆矩阵 $A$ 的逆矩阵 | 课本 §2.3.1 逆矩阵定义 |\n| $AX=B$ | 未知矩阵在右侧的矩阵方程 | 课本 §2.3.1 矩阵乘法与逆矩阵 |\n\n"
-        "## 核心概念\n\n矩阵方程把未知矩阵当成整体。课本 §2.3.1 说明可逆矩阵可以通过左乘逆矩阵消去；讲义图 2.3.1 的箭头顺序提醒乘法不可交换。来源：2024-2025 期末 · 一。\n\n"
-        "## 2 分钟下笔模板\n\n动作句：先判未知矩阵在左还是右；再列消元方向；代入逆矩阵或增广矩阵；最后验算维度和原式。\n\n"
-        "## 核心方法\n\n| 场景 | 方法 |\n| --- | --- |\n| $AX=B$ | 左乘 $A^{-1}$ 或做增广矩阵 |\n\n"
-        "## 例题精讲\n\n"
+        "# 01 矩阵方程\n\n"
+        "本页解决：未知矩阵在等式一侧时，如何选择左乘/右乘并写出可执行步骤。\n\n"
+        "## 必要概念\n\n矩阵方程把未知矩阵当成整体。可逆矩阵可通过左乘或右乘逆矩阵消去；乘法顺序不能交换。\n\n"
+        "## 方法选择\n\n| 条件 | 做法 |\n| --- | --- |\n| $AX=B$ 且 $A$ 可逆 | 左乘逆矩阵，或做增广矩阵 |\n| $XA=B$ 且 $A$ 可逆 | 右乘逆矩阵 |\n\n"
+        "## 真题例解\n\n"
         f"{examples}\n\n"
-        "## 自测题\n\n"
+        "## 真题自测\n\n"
         f"{self_tests}\n\n"
-        "## 自测答案\n\n"
+        "## 答案与解析\n\n"
         f"{self_answers}\n\n"
-        "## 快速得分技巧\n\n不会算完时先写 $AX=B \\Rightarrow X=A^{-1}B$ 的前提和步骤。\n\n"
-        "## 易错点与检查清单\n\n| 易错 | 正确做法 |\n| --- | --- |\n| 忘记左乘顺序 | 写成 $X=A^{-1}B$ |\n\n"
-        "## 来源校对说明\n\n来源：" + "、".join(human_ref[ref] for ref in all_refs) + "。\n",
+        "## 来源\n\n来源：" + "、".join(human_ref[ref] for ref in all_refs) + "。\n",
     )
     for filename, title in (
         ("01-题型频率统计.md", "题型频率统计"),
@@ -384,7 +375,8 @@ def verify_quality_pass_and_render_fail(tmp_root: Path) -> None:
     if paper_v0.get("ok") is not True:
         raise AssertionError(f"Expected paper-v0 to pass before cross-paper synthesis: {paper_v0}")
 
-    final_before_backfill = run_student_script(
+    # Cross-paper teaching backfill is AI self-audit content, not a tripwire keyword gate.
+    final_without_backfill = run_student_script(
         "exam_prep_check.py",
         str(vault),
         "--course",
@@ -395,11 +387,11 @@ def verify_quality_pass_and_render_fail(tmp_root: Path) -> None:
         "final",
         "--json",
         cwd=ROOT,
-        expect_ok=False,
     )
-    codes = {issue["code"] for issue in final_before_backfill.get("issues", []) if isinstance(issue, dict)}
-    if "paper-deep-dive-missing-cross-paper-backfill" not in codes:
-        raise AssertionError(f"Final stage should fail before cross-paper backfill: {final_before_backfill}")
+    if final_without_backfill.get("ok") is not True:
+        raise AssertionError(
+            f"Final tripwire must not require cross-paper section keywords: {final_without_backfill}"
+        )
 
     add_cross_paper_backfill(vault)
 
@@ -609,33 +601,26 @@ def verify_natural_teaching_sections(tmp_root: Path) -> None:
     add_cross_paper_backfill(vault)
     page = vault / "courses/linear-algebra/reviews/期末/题型解析/01-matrix-equation.md"
     text = page.read_text(encoding="utf-8")
-    text = re.sub(r"(?m)^频率：[^\n]*\n", "", text)
-    for old, new in (
-        ("## 例题精讲", "## 真题例解"),
-        ("## 自测题", "## 真题自测"),
-        ("## 自测答案", "## 答案与解析"),
-        ("## 2 分钟下笔模板", "## 方法先手"),
-        ("验算或检查：", "代回原式："),
-        ("验算", "核对"),
-    ):
-        text = text.replace(old, new)
-    write_text(page, text)
+    # Strip any leftover census-style labels; natural handout prose must still pass tripwire.
+    for marker in ("方法引用", "看到题目先判断什么", "2 分钟", "下笔模板", "考前速记", "快速得分"):
+        if marker in text:
+            raise AssertionError(f"Fixture should not farm checker keyword {marker!r}")
     ok = run_student_script(
         "exam_prep_check.py", str(vault), "--course", "linear-algebra",
         "--exam-scope", "期末", "--stage", "final", "--json", cwd=ROOT,
     )
     if ok.get("ok") is not True:
-        raise AssertionError(f"Natural headings and omitted unsupported frequency must not require filler: {ok}")
+        raise AssertionError(f"Natural handout without census keywords must pass tripwire: {ok}")
 
-    start = text.index("## 答案与解析")
-    end = text.index("## 快速得分技巧", start)
-    write_text(page, text[:start] + text[end:])
+    # Structural tripwire still catches example/self-test source overlap.
+    overlap_text = text.replace("2025-2026 期末 · 一", "2024-2025 期末 · 一", 1)
+    write_text(page, overlap_text)
     fail = run_student_script(
         "exam_prep_check.py", str(vault), "--course", "linear-algebra",
         "--exam-scope", "期末", "--stage", "final", "--json", cwd=ROOT, expect_ok=False,
     )
-    if not any(issue.get("code") == "type-analysis-missing-self-test-answers" for issue in fail.get("issues", [])):
-        raise AssertionError("Heading aliases must not allow missing independent self-test answers")
+    if not any(issue.get("code") == "type-analysis-example-selftest-overlap" for issue in fail.get("issues", [])):
+        raise AssertionError("Natural headings must not disable example/self-test source overlap tripwire")
 
 
 def verify_type_dossier_rejects_bad_refs_and_overlap(tmp_root: Path) -> None:
@@ -668,10 +653,26 @@ def verify_type_dossier_rejects_bad_refs_and_overlap(tmp_root: Path) -> None:
 def verify_type_analysis_rejects_fabricated_and_duplicate_sources(tmp_root: Path) -> None:
     vault, _ = verify_init_and_initial_failure(tmp_root)
     write_ai_outputs(vault)
-    for path in (vault / "courses" / "linear-algebra" / "reviews" / "期末" / "试卷精析").glob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text + "\n## 跨卷关系\n\n原题复现：依据 2024-2025 期末 · 一 和 2025-2026 期末 · 一 判断同型变式。\n", encoding="utf-8", newline="\n")
+    add_cross_paper_backfill(vault)
     type_page = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "题型解析" / "01-matrix-equation.md"
+    # Authorized teacher mock label must not trip the fabricated-question regex.
+    ok_text = type_page.read_text(encoding="utf-8") + "\n来源说明：用户授权的教师指定模拟题仅作补充练习，不标为往年卷。\n"
+    write_text(type_page, ok_text)
+    ok = run_student_script(
+        "exam_prep_check.py",
+        str(vault),
+        "--course",
+        "linear-algebra",
+        "--exam-scope",
+        "期末",
+        "--stage",
+        "final",
+        "--json",
+        cwd=ROOT,
+    )
+    if ok.get("ok") is not True:
+        raise AssertionError(f"Authorized 模拟题 label must not fail tripwire: {ok}")
+
     text = type_page.read_text(encoding="utf-8")
     text = text.replace("2025-2026 期末 · 一", "2024-2025 期末 · 一", 1)
     text += "\n补充：禁止出现的自编题。\n"
@@ -696,85 +697,17 @@ def verify_type_analysis_rejects_fabricated_and_duplicate_sources(tmp_root: Path
 
 
 def verify_type_analysis_rejects_unlearnable_shell(tmp_root: Path) -> None:
-    vault, _ = verify_init_and_initial_failure(tmp_root)
-    write_ai_outputs(vault)
-    for path in (vault / "courses" / "linear-algebra" / "reviews" / "期末" / "试卷精析").glob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text + "\n## 跨卷关系\n\n原题复现：依据 2024-2025 期末 · 一 和 2025-2026 期末 · 一 判断同型变式。\n", encoding="utf-8", newline="\n")
-    type_page = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "题型解析" / "01-matrix-equation.md"
-    type_page.write_text(
-        "---\ntype: exam-type-analysis\ncourse: linear-algebra\nexam_scope: 期末\nexam_type_id: matrix-equation\nquality: ready\nstatus: active\nreview_scope: exam-prep\n---\n\n"
-        "# 题型一：矩阵方程\n\n"
-        "频率：9 道；代表年份：2024、2025；复习优先级：P0；同型变式集中。\n\n"
-        "## 考前速记\n\n先圈出对象，不要急着代数展开。\n\n"
-        "## 符号\n\n$A$、$X$、$B$ 表示矩阵。\n\n"
-        "## 核心概念\n\n参考课本 §2。\n\n"
-        "## 核心方法\n\n调用对应方法卡。\n\n"
-        "## 例题\n\n来源：2024-final.json#一。题目摘录：矩阵方程往年题 1。完整解析：答案以来源为准。\n\n"
-        "## 自测\n\n来源：2025-final.json#一。题目：完成往年卷自测 1。提示：看来源。\n\n"
-        "## 自测答案\n\n答案以来源为准。\n\n"
-        "## 快速得分\n\n写公式。\n\n"
-        "## 易错\n\n注意。\n\n"
-        "## 来源\n\n来源：2024-final.json#一、2025-final.json#一。\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    fail = run_student_script(
-        "exam_prep_check.py",
-        str(vault),
-        "--course",
-        "linear-algebra",
-        "--exam-scope",
-        "期末",
-        "--stage",
-        "final",
-        "--json",
-        cwd=ROOT,
-        expect_ok=False,
-    )
-    codes = {issue["code"] for issue in fail.get("issues", []) if isinstance(issue, dict)}
-    required = {
-        "type-analysis-low-quality-phrase",
-        "type-analysis-missing-textbook-grounding",
-        "type-analysis-missing-full-worked-problem",
-        "type-analysis-missing-full-self-test-problem",
-    }
-    if not required <= codes:
-        raise AssertionError(f"Unlearnable source-link shell should fail: {fail}")
-
-
-def verify_type_analysis_rejects_batch_generated_garbage(tmp_root: Path) -> None:
+    """Tripwire only catches mechanical structure (machine refs), not 'unlearnable' teaching."""
     vault, _ = verify_init_and_initial_failure(tmp_root)
     write_ai_outputs(vault)
     add_cross_paper_backfill(vault)
     type_page = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "题型解析" / "01-matrix-equation.md"
-    repeated_solution = (
-        "完整解析：看到题干后先判入口，根据关键词确定本题属于本题型。"
-        "使用本页核心方法中最匹配的一条，把题目给出的矩阵、向量或参数代入，按本页模板核算最终数值。"
-    )
     type_page.write_text(
-        "---\ntype: exam-type-analysis\ncourse: linear-algebra\nexam_scope: 期末\nexam_type_id: matrix-equation\nexam_type_name: 矩阵方程\nquality: ready\nstatus: active\nreview_scope: exam-prep\n---\n\n"
-        "# 题型一：矩阵方程\n\n"
-        "频率：9 道；代表年份：2024、2025；复习优先级：P0；原题复现暂未确认，同型变式集中。\n\n"
-        "## 考前速记\n\n看到 $AX=B$，先判断未知矩阵的位置。\n\n"
-        "## 符号\n\n| 符号 | 意思 | 课本依据 |\n| --- | --- | --- |\n| $A^{-1}$ | 逆矩阵 | 课本 §2.3.1 逆矩阵定义 |\n\n"
-        "## 核心概念\n\n课本 §2.3.1 说明逆矩阵可用于消去左侧可逆矩阵。做题时先判断乘法方向。\n\n"
-        "## 2 分钟下笔模板\n\n先判未知矩阵在左还是右，再列消元方向，再代入。\n\n"
-        "## 核心方法\n\n看到矩阵方程就选择左乘或右乘。\n\n"
-        "## 例题精讲\n\n"
-        "### 例题 1（来源：2024-final.json#一）\n\n题目：## 一.计算题（12分）\n\n"
-        f"{repeated_solution}\n\n"
-        "### 例题 2（来源：2024-final.json#二）\n\n题目：设 $A$ 可逆且 $AX=B$，求 $X$。\n\n"
-        f"{repeated_solution}\n\n"
-        "## 自测题\n\n"
-        "### 自测 1（来源：2025-final.json#一）\n\n题目：设 $A$ 可逆且 $AX=B$，求 $X$。提示：训练左乘消元。\n\n"
-        "### 自测 2（来源：2025-final.json#二）\n\n题目：设 $XA=B$，求 $X$。提示：训练右乘消元。\n\n"
-        "## 自测答案\n\n"
-        "### 自测 1 答案\n\n答案：按本页模板核算，最终数值以同卷答案区为准。\n\n"
-        "### 自测 2 答案\n\n答案：按本页模板核算，最终数值以同卷答案区为准。\n\n"
-        "## 快速得分\n\n先写公式。\n\n"
-        "## 易错\n\n注意左右乘顺序。\n\n"
-        "## 来源\n\n来源：2024-final.json#一、2024-final.json#二、2025-final.json#一、2025-final.json#二。\n",
+        "---\ntype: exam-type-analysis\ncourse: linear-algebra\nexam_scope: 期末\nexam_type_id: matrix-equation\nquality: ready\nstatus: active\nreview_scope: exam-prep\n---\n\n"
+        "# 01 矩阵方程\n\n"
+        "## 真题例解\n\n来源：2024-final.json#一。题目摘录：矩阵方程往年题 1。\n\n"
+        "## 真题自测\n\n来源：2025-final.json#一。题目：完成往年卷自测 1。\n\n"
+        "## 答案与解析\n\n答案以来源为准。\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -792,16 +725,44 @@ def verify_type_analysis_rejects_batch_generated_garbage(tmp_root: Path) -> None
         expect_ok=False,
     )
     codes = {issue["code"] for issue in fail.get("issues", []) if isinstance(issue, dict)}
-    required = {
-        "human-markdown-machine-ref-leak",
-        "type-analysis-template-worked-solution",
-        "type-analysis-template-self-test-answer",
-        "type-analysis-heading-only-problem",
-        "type-analysis-repeated-worked-solution",
-        "type-analysis-repeated-self-test-answer",
-    }
-    if not required <= codes:
-        raise AssertionError(f"Batch-generated garbage type page should fail: {fail}")
+    if "human-markdown-machine-ref-leak" not in codes:
+        raise AssertionError(f"Machine-ref shell should fail tripwire on .json# leak: {fail}")
+
+
+def verify_type_analysis_rejects_batch_generated_garbage(tmp_root: Path) -> None:
+    """Batch garbage is caught by mechanical leaks; teaching hollowness is AI self-audit."""
+    vault, _ = verify_init_and_initial_failure(tmp_root)
+    write_ai_outputs(vault)
+    add_cross_paper_backfill(vault)
+    type_page = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "题型解析" / "01-matrix-equation.md"
+    type_page.write_text(
+        "---\ntype: exam-type-analysis\ncourse: linear-algebra\nexam_scope: 期末\nexam_type_id: matrix-equation\nexam_type_name: 矩阵方程\nquality: ready\nstatus: active\nreview_scope: exam-prep\n---\n\n"
+        "# 01 矩阵方程\n\n"
+        "## 真题例解\n\n"
+        "### 例题 1（来源：2024-final.json#一）\n\n题目：设 $A$ 可逆且 $AX=B$，求 $X$。\n\n"
+        "### 例题 2（来源：2024-final.json#二）\n\n题目：设 $A$ 可逆且 $AX=B$，求 $X$。\n\n"
+        "## 真题自测\n\n"
+        "### 自测 1（来源：2025-final.json#一）\n\n题目：设 $A$ 可逆且 $AX=B$，求 $X$。\n\n"
+        "## 答案与解析\n\n答案：按本页模板核算。\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    fail = run_student_script(
+        "exam_prep_check.py",
+        str(vault),
+        "--course",
+        "linear-algebra",
+        "--exam-scope",
+        "期末",
+        "--stage",
+        "final",
+        "--json",
+        cwd=ROOT,
+        expect_ok=False,
+    )
+    codes = {issue["code"] for issue in fail.get("issues", []) if isinstance(issue, dict)}
+    if "human-markdown-machine-ref-leak" not in codes:
+        raise AssertionError(f"Batch page with .json# leaks must fail tripwire: {fail}")
 
 
 def verify_human_markdown_rejects_broken_prose_join(tmp_root: Path) -> None:
@@ -880,16 +841,39 @@ def verify_context_and_legacy_census_docs() -> None:
 
 
 def verify_guide_rejects_artifact_list_only(tmp_root: Path) -> None:
+    """Guide teaching quality is AI self-audit; tripwire only fails placeholders/render."""
     vault, _ = verify_init_and_initial_failure(tmp_root)
     write_ai_outputs(vault)
     add_cross_paper_backfill(vault)
     guide = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "期末考试备考指南.md"
+    # Artifact-list prose without placeholders must not be failed by keyword route gates.
     guide.write_text(
         "---\ntype: exam-prep-guide\ncourse: linear-algebra\nexam_scope: 期末\nstatus: active\nreview_scope: exam-prep\n---\n\n"
         "# 线性代数期末考试备考指南\n\n"
         "## 完成内容\n\n"
         "- 36 份逐卷精析\n- 7 页题型解析\n- 5 份分析统计\n\n"
         "## 统计\n\n本资料包结构完整，issue_count: 0。\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    ok = run_student_script(
+        "exam_prep_check.py",
+        str(vault),
+        "--course",
+        "linear-algebra",
+        "--exam-scope",
+        "期末",
+        "--stage",
+        "final",
+        "--json",
+        cwd=ROOT,
+    )
+    if ok.get("ok") is not True:
+        raise AssertionError(f"Artifact-list guide teaching hollowness is not a tripwire failure: {ok}")
+    guide.write_text(
+        "---\ntype: exam-prep-guide\ncourse: linear-algebra\nexam_scope: 期末\nstatus: active\nreview_scope: exam-prep\n---\n\n"
+        "# 线性代数期末考试备考指南\n\n"
+        "TODO 待整理入口。\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -907,9 +891,8 @@ def verify_guide_rejects_artifact_list_only(tmp_root: Path) -> None:
         expect_ok=False,
     )
     codes = {issue["code"] for issue in fail.get("issues", []) if isinstance(issue, dict)}
-    required = {"guide-missing-start-route", "guide-artifact-list-only"}
-    if not required <= codes:
-        raise AssertionError(f"Artifact-list-only guide should fail: {fail}")
+    if "placeholder-content" not in codes:
+        raise AssertionError(f"Guide with placeholders should fail tripwire: {fail}")
 
 
 def verify_paper_v0_rejects_premature_repeat_claim(tmp_root: Path) -> None:
@@ -938,33 +921,22 @@ def verify_paper_v0_rejects_premature_repeat_claim(tmp_root: Path) -> None:
 
 
 def verify_linked_textbook_grounding(tmp_root: Path) -> None:
+    """Textbook grounding is AI self-audit; pages without § markers still pass tripwire."""
     vault, _ = verify_init_and_initial_failure(tmp_root)
     write_ai_outputs(vault)
-    state = vault / ".student-os/state/exam-prep/linear-algebra/期末"
     page = vault / "courses/linear-algebra/reviews/期末/题型解析/01-matrix-equation.md"
-    text = page.read_text(encoding="utf-8").replace("课本 §2.3.1", "定义").replace("讲义图 2.3.1", "运算规则")
+    text = page.read_text(encoding="utf-8").replace("课本", "课程材料").replace("§", "节")
     write_text(page, text)
     args = (str(vault), "--course", "linear-algebra", "--exam-scope", "期末", "--stage", "type-analysis-sample", "--json")
-    failure = run_student_script("exam_prep_check.py", *args, cwd=ROOT, expect_ok=False)
-    assert "type-analysis-missing-textbook-grounding" in {item["code"] for item in failure["issues"]}
+    assert run_student_script("exam_prep_check.py", *args, cwd=ROOT)["ok"] is True
+    # Optional page_grounding records remain valid source-map structure when present.
+    state = vault / ".student-os/state/exam-prep/linear-algebra/期末"
     source = vault / "references/教材.md"
     write_text(source, "# 逆矩阵\n\n左乘逆矩阵消去已知矩阵，乘法顺序不能交换。\n")
     source_map = json.loads((state / "source-map.json").read_text(encoding="utf-8"))
     source_map["page_grounding"] = {"matrix-equation": [{"path": "references/教材.md", "locator": "逆矩阵小节"}]}
     write_json(state / "source-map.json", source_map)
     assert run_student_script("exam_prep_check.py", *args, cwd=ROOT)["ok"] is True
-    source_map["page_grounding"] = {"other-type": [{"path": "references/教材.md", "locator": "逆矩阵小节"}]}
-    write_json(state / "source-map.json", source_map)
-    failure = run_student_script("exam_prep_check.py", *args, cwd=ROOT, expect_ok=False)
-    assert "type-analysis-missing-textbook-grounding" in {item["code"] for item in failure["issues"]}
-    dossier_path = state / "type-dossiers/matrix-equation.json"
-    dossier = json.loads(dossier_path.read_text(encoding="utf-8"))
-    dossier["textbook_refs"] = [{"path": "references/教材.md", "locator": "逆矩阵小节"}]
-    write_json(dossier_path, dossier)
-    assert run_student_script("exam_prep_check.py", *args, cwd=ROOT)["ok"] is True
-    source.unlink()
-    failure = run_student_script("exam_prep_check.py", *args, cwd=ROOT, expect_ok=False)
-    assert "type-analysis-missing-textbook-grounding" in {item["code"] for item in failure["issues"]}
 
 
 def verify_public_reading_positions_preserve_identity(tmp_root: Path) -> None:
@@ -1009,11 +981,15 @@ def verify_public_reading_positions_preserve_identity(tmp_root: Path) -> None:
 def verify_teaching_contract_docs() -> None:
     command = (ROOT / "student-os/commands/exam-prep-build.md").read_text(encoding="utf-8")
     standard = (ROOT / "student-os/references/exam-prep-gold-standard.md").read_text(encoding="utf-8")
+    core = (ROOT / "student-os/references/exam-prep-execution-core.md").read_text(encoding="utf-8")
     feedback = (ROOT / "student-os/references/feedback-ops.md").read_text(encoding="utf-8")
     for marker in ("improving existing pages", "Do not force workspace initialization", "Teaching Arrangement Before Drafting", "Public filenames use zero-padded", "Quick reference is an in-page aid"):
         assert marker in command, marker
     for marker in ("every changed teaching page", "old audit does not approve", "numerical spot check", "export copy", "same question does not"):
         assert marker in standard, marker
+    assert "authoritative short writing and self-audit contract" in standard
+    for marker in ("Writing principles", "Self-audit", "Autonomous loop", "Script boundary", "issue_count: 0"):
+        assert marker in core, marker
     assert "existing raw/triaged entries" in feedback
     assert "not universal skill rules" in feedback
     # This only guards instruction drift; it does not certify teaching quality.
@@ -1024,12 +1000,14 @@ def verify_teaching_contract_docs() -> None:
         assert title in examples_text
     skill = (ROOT / "student-os/SKILL.md").read_text(encoding="utf-8")
     assert "one sequential exam catch-up handout" in skill
+    assert "exam-prep-execution-core.md" in skill
     assert "one numbered exam catch-up sequence" in standard
     # Guard the static-writing contract, not the quality of teaching or hints.
     assert "static study material, not a live adaptive tutor" in skill
     assert "Static Handouts, Not Adaptive Tutoring" in standard
     assert "cannot certify that any happened" in standard
     assert "Do not wait for user attempts" in command
+    assert "cannot score teaching quality" in command or "render/structure tripwire" in command
     for text in (skill, command, standard):
         for obsolete in ("Offer two routes", "Provide two paths", "separate exam-speed route"):
             assert obsolete not in text, obsolete

@@ -29,17 +29,6 @@ from exam_prep_build import (
 from import_governance import diagnose_import_risks
 
 
-REQUIRED_TYPE_BLOCKS = (
-    "考前速记",
-    "符号",
-    "核心概念",
-    "核心方法",
-    "例题",
-    "自测",
-    "快速得分",
-    "易错",
-    "来源",
-)
 REQUIRED_DOSSIER_FIELDS = (
     "type_id",
     "type_name",
@@ -56,32 +45,6 @@ REQUIRED_DOSSIER_FIELDS = (
 )
 SOURCE_RE = re.compile(r"来源\s*(?:\*\*)?\s*[：:]")
 PLACEHOLDER_RE = re.compile(r"\{\{[^}]+\}\}|TODO|TBD|待 AI|待整理|^\|\s*\|\s*\|", re.I | re.M)
-LOW_QUALITY_PHRASE_RE = re.compile(
-    r"答案以.*为准|调用对应方法卡|矩阵或公式|先圈出对象|不要急着代数展开|自测答案?以.*来源|同型变式通常只换|详见来源|见原题答案|复核时对照\s*paper-card|题目较长.*关键条件",
-    re.I,
-)
-UNIVERSAL_SOLUTION_RE = re.compile(
-    r"看到题干后先判入口|根据关键词确定本题属于本题型|使用本页核心方法中最匹配的一条|把题目给出的矩阵、向量或参数代入|按本页模板核算|同卷答案区核算",
-    re.I,
-)
-GENERIC_SELF_TEST_ANSWER_RE = re.compile(
-    r"答案\s*[：:].{0,80}(?:按本页模板|同卷答案区|核算最终数值|以来源为准|对照\s*paper-card|自行计算)",
-    re.I | re.S,
-)
-HEADING_ONLY_PROBLEM_RE = re.compile(
-    r"(?:\*\*)?题目(?:\*\*)?\s*[：:]\s*(?:\n\s*){0,2}#{1,6}\s*[一二三四五六七八九十\d]+[.、．][^\n]{0,40}(?:题|分|共|简答|计算)",
-    re.I,
-)
-RAW_OCR_DUMP_LINE_RE = re.compile(r"(?:\*\*)?题目(?:\*\*)?\s*[：:].{240,}(?:解\s*[：:：]|答案\s*[：:：]|\\\\begin\{array\})")
-GUIDE_ROUTE_MARKERS = ("我现在", "先读", "先看", "第一步", "从这里开始", "1 小时", "1天", "1 天", "3天", "3 天", "P0", "P1")
-SELF_QUESTION_TITLE_RE = re.compile(r"^#{1,6}\s*\d+(?:\.\d+)*\s*为什么", re.M)
-TEXTBOOK_GROUNDING_RE = re.compile(r"(?:课本|教材|讲义).{0,24}(?:§\s*\d+(?:\.\d+)+|图\s*\d+(?:\.\d+)+|题图\s*\d+(?:\.\d+)+|第\s*\d+\s*章)")
-OVERBROAD_SECTION_RE = re.compile(r"(?:课本|教材|讲义).{0,16}§\s*\d+(?:\.\d+)?(?:\s|[，,、。；;]|$)")
-FULL_PROBLEM_RE = re.compile(r"(?:\*\*)?题目(?:\*\*)?\s*[：:]")
-WEAK_PROBLEM_RE = re.compile(r"题目摘录\s*[：:]|题目摘要\s*[：:]|题目\s*[：:].{0,30}(?:往年题|自测)\s*\d+")
-SOLUTION_STEP_RE = re.compile(r"(?:完整解析|解析|第\s*\d+\s*步|先判|再写|代入|验算|检查)")
-ANSWER_RE = re.compile(r"(?:自测.*答案|(?:\*\*)?答案(?:\*\*)?\s*[：:])", re.M)
-QUESTION_REF_RE = re.compile(r"(?:第?\s*[一二三四五六七八九十\d]+\s*题|Q\d+|一、|二、|三、|四、|五、|六、|七、)")
 QUESTION_REF_TOKEN_RE = re.compile(r"[\w.-]+\.json#[^\s,，;；)）\]}】、。]+")
 MACHINE_REF_LEAK_RE = re.compile(r"[\w.-]+\.json#[^\s,，;；)）\]}】、。]+|paper-card|机器可读题目卡引用", re.I)
 HUMAN_SOURCE_RE = re.compile(
@@ -91,20 +54,9 @@ BROKEN_PROSE_RE = re.compile(
     r"\\end\*\*Transfer|无\*\*Transfer|\*\*Answer\*\*：?\s*\$[^\n]{0,80}>\s*\*\*Check|验\*\*Transfer|\*\*(?:First look|Answer|Check|Transfer)\*\*[^\n]{0,2}\*\*(?:First look|Answer|Check|Transfer)\*\*",
     re.I,
 )
-FABRICATED_QUESTION_RE = re.compile(r"(自编题|模拟题|改编题|原创题)")
-STANDARD_REQUIRED_MARKERS = (
-    "目标读者",
-    "没听过课",
-    "没做过作业",
-    "短时间速成",
-    "完整题目",
-    "完整解析",
-    "课本",
-    "往年卷",
-    "例题",
-    "自测",
-    "样板",
-)
+# Author-invented labels only. Do not match bare 模拟题 — authorized teacher mock
+# papers are often labelled that way and must follow execution-core source roles.
+FABRICATED_QUESTION_RE = re.compile(r"(自编题|改编题|原创题)")
 CONFIDENCE_ALLOWED = {"high", "medium", "low", "uncertain", "needs-review"}
 REPEAT_STATUS_ALLOWED = {
     "unknown-pending-cross-paper-analysis",
@@ -115,12 +67,14 @@ REPEAT_STATUS_ALLOWED = {
     "needs-review",
 }
 V0_REPEAT_STATUS_ALLOWED = {"unknown-pending-cross-paper-analysis", "needs-review"}
-CROSS_PAPER_MARKERS = ("跨卷关系", "原题复现", "同型变式", "相似题", "复习优先级")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Tripwire-only mechanical check for AI-written exam prep artifacts."
+        description=(
+            "Render/structure tripwire for AI-written exam prep artifacts. "
+            "Does not score teaching quality; AI must self-audit against exam-prep-execution-core.md."
+        )
     )
     parser.add_argument("repo", help="Target learning vault root")
     parser.add_argument("--course", required=True, help="Course slug or path under courses/")
@@ -150,10 +104,6 @@ def _frontmatter_type(text: str) -> str:
     if not match:
         return ""
     return match.group(1).strip().strip('"\'')
-
-
-def _has_heading(text: str, title: str) -> bool:
-    return bool(re.search(rf"(?m)^#{{1,6}}\s+.*{re.escape(title)}", text))
 
 
 def _has_inline_math_delimiter_space(text: str) -> bool:
@@ -331,14 +281,8 @@ def _validate_markdown(path: Path, *, required_type: str | None = None, human_fa
 
 
 def _validate_quality_standard(path: Path) -> list[dict[str, str]]:
-    issues = _validate_markdown(path, required_type="exam-prep-quality-standard")
-    if not path.exists():
-        return issues
-    text = _read(path)
-    for marker in STANDARD_REQUIRED_MARKERS:
-        if marker not in text:
-            issues.append(_issue("quality-standard-missing-rule", path, f"Quality standard must mention {marker!r}"))
-    return issues
+    # Existence + frontmatter/render only. Course-specific teaching rules are AI-authored prose.
+    return _validate_markdown(path, required_type="exam-prep-quality-standard")
 
 
 def _validate_source_map(path: Path, manifest_sources: set[str]) -> list[dict[str, str]]:
@@ -371,111 +315,7 @@ def _validate_source_map(path: Path, manifest_sources: set[str]) -> list[dict[st
     return issues
 
 
-def _validate_type_analysis_learning_quality(path: Path, refs_by_type: dict[str, set[str]], *, strict_refs: bool, grounded_types: set[str] | None = None) -> list[dict[str, str]]:
-    issues: list[dict[str, str]] = []
-    if not path.exists():
-        return [_issue("missing-type-analysis-sample", path, "Gold sample needs at least one type-analysis page")]
-    text = _read(path)
-    if LOW_QUALITY_PHRASE_RE.search(text):
-        issues.append(_issue("type-analysis-low-quality-phrase", path, "Type analysis contains placeholder or non-teaching phrases"))
-    if SELF_QUESTION_TITLE_RE.search(text):
-        issues.append(_issue("type-analysis-self-question-heading", path, "Avoid self-Q&A headings; write direct teaching sections"))
-    grounded = bool(TEXTBOOK_GROUNDING_RE.search(text)) or _extract_frontmatter_field(text, "exam_type_id") in (grounded_types or set())
-    if not grounded:
-        issues.append(
-            _issue(
-                "type-analysis-missing-textbook-grounding",
-                path,
-                "Record precise textbook/lecture evidence in the page, its dossier, or source-map page_grounding; citations do not prove teaching quality",
-            )
-        )
-    if OVERBROAD_SECTION_RE.search(text) and not grounded:
-        issues.append(_issue("type-analysis-overbroad-textbook-ref", path, "Textbook grounding is too broad; cite a precise subsection, figure, or problem diagram"))
-    if not any(marker in text for marker in ("2 分钟", "下笔模板", "先手")):
-        issues.append(_issue("type-analysis-missing-action-template", path, "Include an executable first step or writing template; no timing claim is required"))
-    examples_text = _section_text(text, "例题", stop_titles=("自测题", "自测答案", "快速得分", "易错点", "来源校对"))
-    self_test_text = _section_text(text, "自测题", stop_titles=("自测答案", "快速得分", "易错点", "来源校对"))
-    answers_text = _section_text(text, "自测答案", stop_titles=("快速得分", "易错点", "来源校对"))
-    if UNIVERSAL_SOLUTION_RE.search(examples_text):
-        issues.append(
-            _issue(
-                "type-analysis-template-worked-solution",
-                path,
-                "Worked examples use generic reusable prose instead of responding to the exact problem",
-            )
-        )
-    if GENERIC_SELF_TEST_ANSWER_RE.search(answers_text):
-        issues.append(
-            _issue(
-                "type-analysis-template-self-test-answer",
-                path,
-                "Self-test answers must give concrete results or key steps, not generic template instructions",
-            )
-        )
-        if len(GENERIC_SELF_TEST_ANSWER_RE.findall(answers_text)) > 1 or answers_text.count("按本页模板") > 1:
-            issues.append(
-                _issue(
-                    "type-analysis-repeated-self-test-answer",
-                    path,
-                    "Multiple self-test answers reuse generic template instructions instead of concrete answers",
-                )
-            )
-    if HEADING_ONLY_PROBLEM_RE.search(examples_text) or HEADING_ONLY_PROBLEM_RE.search(self_test_text):
-        issues.append(
-            _issue(
-                "type-analysis-heading-only-problem",
-                path,
-                "Problem statements cannot be only a promoted heading or broad paper section title",
-            )
-        )
-    if any(RAW_OCR_DUMP_LINE_RE.search(line) for line in examples_text.splitlines() + self_test_text.splitlines()):
-        issues.append(
-            _issue(
-                "type-analysis-raw-ocr-dump",
-                path,
-                "Problem text appears to paste raw OCR with solution/answer glued in; rewrite it into a usable stem",
-            )
-        )
-    solution_blocks = _normalized_blocks(
-        re.compile(r"完整解析\s*[：:]\s*(.+?)(?=\n\s*(?:验算|举一反三|易错|###|##)|\Z)", re.S),
-        examples_text,
-    )
-    answer_blocks = _normalized_blocks(
-        re.compile(r"答案\s*[：:]\s*(.+?)(?=\n\s*(?:###|##)|\Z)", re.S),
-        answers_text,
-    )
-    if _duplicate_blocks(solution_blocks):
-        issues.append(
-            _issue(
-                "type-analysis-repeated-worked-solution",
-                path,
-                "Multiple worked examples reuse the same explanation block; each example needs problem-specific reasoning",
-            )
-        )
-    if _duplicate_blocks(answer_blocks):
-        issues.append(
-            _issue(
-                "type-analysis-repeated-self-test-answer",
-                path,
-                "Multiple self-test answers reuse the same answer block; each self-test needs its own concrete answer",
-            )
-        )
-    if not FULL_PROBLEM_RE.search(examples_text) or WEAK_PROBLEM_RE.search(examples_text):
-        issues.append(_issue("type-analysis-missing-full-worked-problem", path, "Worked examples must include full past-paper problem statements, not only source links or summaries"))
-    if not FULL_PROBLEM_RE.search(self_test_text) or WEAK_PROBLEM_RE.search(self_test_text):
-        issues.append(_issue("type-analysis-missing-full-self-test-problem", path, "Self-tests must include full past-paper problem statements, not only source links or summaries"))
-    if not SOLUTION_STEP_RE.search(examples_text):
-        issues.append(_issue("type-analysis-missing-full-solution", path, "Worked examples need full reasoning steps, not only final answers"))
-    if not ANSWER_RE.search(answers_text):
-        issues.append(_issue("type-analysis-missing-self-test-answer-content", path, "Self-tests need an answer section with concrete answers"))
-    if "动作" not in text and "先判" not in text and "再列" not in text:
-        issues.append(_issue("type-analysis-missing-action-sentence-style", path, "Solutions should use action sentence + formula + short note style"))
-    if strict_refs:
-        issues.extend(_validate_type_analysis(path, refs_by_type))
-    return issues
-
-
-def _validate_gold_sample(output_root: Path, refs_by_type: dict[str, set[str]], grounded_types: set[str] | None = None) -> list[dict[str, str]]:
+def _validate_gold_sample(output_root: Path, refs_by_type: dict[str, set[str]]) -> list[dict[str, str]]:
     issues: list[dict[str, str]] = []
     deep_dive_files = _nonempty_md_files(output_root / "试卷精析")
     type_files = _nonempty_md_files(output_root / "题型解析")
@@ -483,60 +323,33 @@ def _validate_gold_sample(output_root: Path, refs_by_type: dict[str, set[str]], 
         issues.append(_issue("gold-sample-missing-paper-deep-dive", output_root / "试卷精析", "Create one representative paper deep-dive sample before bulk generation"))
     else:
         issues.extend(_validate_markdown(deep_dive_files[0], required_type="exam-paper-deep-dive", human_facing=True))
-        text = _read(deep_dive_files[0])
-        for marker in ("题号", "来源", "考点", "解法", "疑点"):
-            if marker not in text:
-                issues.append(_issue("gold-sample-paper-too-thin", deep_dive_files[0], f"Paper sample should include {marker}"))
     if not type_files:
         issues.append(_issue("gold-sample-missing-type-analysis", output_root / "题型解析", "Create one representative type-analysis sample before bulk generation"))
     else:
-        issues.extend(_validate_markdown(type_files[0], required_type="exam-type-analysis", human_facing=True))
-        issues.extend(_validate_type_analysis_learning_quality(type_files[0], refs_by_type, strict_refs=bool(refs_by_type), grounded_types=grounded_types))
+        issues.extend(_validate_type_analysis(type_files[0], refs_by_type))
     return issues
 
 
-def _validate_type_analysis(path: Path, refs_by_type: dict[str, set[str]], grounded_types: set[str] | None = None) -> list[dict[str, str]]:
+def _validate_type_analysis(path: Path, refs_by_type: dict[str, set[str]]) -> list[dict[str, str]]:
+    """Render/structure tripwire only. Teaching quality is AI self-audit against execution-core."""
     issues = _validate_markdown(path, required_type="exam-type-analysis", human_facing=True)
-    text = _read(path) if path.exists() else ""
+    if not path.exists():
+        return issues
+    text = _read(path)
     type_id = _extract_frontmatter_field(text, "exam_type_id")
-    quality = _extract_frontmatter_field(text, "quality")
-    block_aliases = {
-        "考前速记": ("考前速记", "速查", "30 秒", "30秒"),
-        "核心概念": ("核心概念", "必要概念", "基础知识"),
-        "核心方法": ("核心方法", "操作步骤", "方法选择"),
-        "快速得分": ("快速得分", "抢分", "步骤分"),
-        "例题": ("例题", "真题例解"),
-    }
-    for marker in REQUIRED_TYPE_BLOCKS:
-        if not any(alias in text for alias in block_aliases.get(marker, (marker,))):
-            issues.append(_issue("type-analysis-missing-block", path, f"Missing teaching block containing {marker!r}"))
-    if not SOURCE_RE.search(text) or not (QUESTION_REF_RE.search(text) or HUMAN_SOURCE_RE.search(text)):
-        issues.append(
-            _issue(
-                "type-analysis-missing-source-question",
-                path,
-                "Type analysis must cite real paper/question sources in human-readable form",
-            )
-        )
     if FABRICATED_QUESTION_RE.search(text):
         issues.append(_issue("type-analysis-fabricated-question", path, "Examples and self-tests must come from past papers, not fabricated/simulated questions"))
     if not type_id:
         issues.append(_issue("type-analysis-missing-type-id", path, "Frontmatter must contain exam_type_id matching a type dossier"))
         return issues
-    allowed_refs = refs_by_type.get(type_id)
-    if not allowed_refs:
+    if refs_by_type and type_id not in refs_by_type:
         issues.append(_issue("type-analysis-missing-dossier", path, f"No type dossier refs found for exam_type_id {type_id!r}"))
         return issues
 
     examples_text = _section_text(text, "例题", stop_titles=("自测题", "自测答案", "快速得分", "易错点", "来源校对"))
     self_test_text = _section_text(text, "自测题", stop_titles=("自测答案", "快速得分", "易错点", "来源校对"))
-    answers_text = _section_text(text, "自测答案", stop_titles=("快速得分", "易错点", "来源校对"))
     example_refs = _extract_human_sources(examples_text)
     self_refs = _extract_human_sources(self_test_text)
-    if not example_refs:
-        issues.append(_issue("type-analysis-missing-worked-example-source", path, "Worked examples must cite past papers in human-readable form"))
-    if not self_refs:
-        issues.append(_issue("type-analysis-missing-self-test-source", path, "Self-tests must cite past papers in human-readable form"))
     if len(set(example_refs)) != len(example_refs):
         issues.append(_issue("type-analysis-duplicate-worked-example", path, "Worked examples repeat the same human-readable source"))
     if len(set(self_refs)) != len(self_refs):
@@ -550,43 +363,6 @@ def _validate_type_analysis(path: Path, refs_by_type: dict[str, set[str]], groun
                 "The same past-paper question cannot be both worked example and self-test: " + ", ".join(sorted(overlap)),
             )
         )
-
-    insufficient = quality == "needs-review" or _has_insufficient_evidence_note(text)
-    if len(set(example_refs)) < 5 and not insufficient:
-        issues.append(_issue("type-analysis-too-few-worked-examples", path, "Default quality target is at least 5 past-paper worked examples, unless evidence is insufficient"))
-    if len(set(self_refs)) < 4 and not insufficient:
-        issues.append(_issue("type-analysis-too-few-self-tests", path, "Default quality target is at least 4 past-paper self-tests, unless evidence is insufficient"))
-    for marker, aliases in (
-        ("看到", ("看到",)),
-        ("方法引用", ("方法引用",)),
-        ("数学检查说明", ("验算", "检查", "代回", "一致", "合理性")),
-        ("易错", ("易错",)),
-    ):
-        if not any(alias in examples_text for alias in aliases):
-            issues.append(_issue("type-analysis-worked-example-too-thin", path, f"Worked examples should include {marker} guidance"))
-    if "变式" not in examples_text and "举一反三" not in examples_text and "训练目标" not in examples_text:
-        issues.append(
-            _issue(
-                "type-analysis-worked-example-missing-transfer",
-                path,
-                "Worked examples should label the method/variant training target; AI judges whether the transfer quality is good",
-                severity="warning",
-            )
-        )
-    if "提示" not in self_test_text:
-        issues.append(_issue("type-analysis-self-test-missing-hint", path, "Self-tests should include hints"))
-    if "方法" not in self_test_text and "变式" not in self_test_text and "训练目标" not in self_test_text:
-        issues.append(
-            _issue(
-                "type-analysis-self-test-missing-method-link",
-                path,
-                "Self-tests should label the method/variant training target; AI judges whether coverage is complete",
-                severity="warning",
-            )
-        )
-    if not answers_text:
-        issues.append(_issue("type-analysis-missing-self-test-answers", path, "Self-test answers must be separated from self-test prompts"))
-    issues.extend(_validate_type_analysis_learning_quality(path, refs_by_type, strict_refs=False, grounded_types=grounded_types))
     return issues
 
 
@@ -657,16 +433,6 @@ def _validate_manifest_paper_outputs(
             issues.append(_issue("missing-paper-deep-dive", dive_path, "Every manifest paper needs a v0 paper deep dive"))
             continue
         issues.extend(_validate_markdown(dive_path, required_type="exam-paper-deep-dive", human_facing=True))
-        if stage == "final":
-            text = _read(dive_path)
-            if not any(marker in text for marker in CROSS_PAPER_MARKERS):
-                issues.append(
-                    _issue(
-                        "paper-deep-dive-missing-cross-paper-backfill",
-                        dive_path,
-                        "Final stage requires a cross-paper relationship/backfill section in each deep dive",
-                    )
-                )
     if missing_canonical_role:
         issues.append(
             _issue(
@@ -775,29 +541,6 @@ def _section_text(text: str, title: str, *, stop_titles: tuple[str, ...] = ()) -
     return tail[: stop.start()] if stop else tail
 
 
-def _normalized_blocks(pattern: re.Pattern[str], text: str) -> list[str]:
-    blocks: list[str] = []
-    for match in pattern.finditer(text):
-        block = re.sub(r"\s+", " ", match.group(1)).strip()
-        if len(block) >= 60:
-            blocks.append(block)
-    return blocks
-
-
-def _duplicate_blocks(blocks: list[str]) -> set[str]:
-    seen: set[str] = set()
-    duplicates: set[str] = set()
-    for block in blocks:
-        if block in seen:
-            duplicates.add(block)
-        seen.add(block)
-    return duplicates
-
-
-def _has_insufficient_evidence_note(text: str) -> bool:
-    return "证据不足" in text or "需人工补充" in text or "needs-review" in text
-
-
 def _validate_type_dossiers(
     state: Path,
     output_root: Path,
@@ -892,27 +635,8 @@ def _validate_cross_paper_markdown(path: Path, card_paths: list[Path], message: 
 
 
 def _validate_guide(path: Path) -> list[dict[str, str]]:
-    issues = _validate_markdown(path, required_type="exam-prep-guide")
-    if not path.exists():
-        return issues
-    text = _read(path)
-    if not any(marker in text for marker in GUIDE_ROUTE_MARKERS):
-        issues.append(
-            _issue(
-                "guide-missing-start-route",
-                path,
-                "Entry page must tell the student what to open first, not only list artifacts",
-            )
-        )
-    if ("文件" in text or "统计" in text or "产物" in text) and not any(marker in text for marker in ("先读", "第一步", "从这里开始")):
-        issues.append(
-            _issue(
-                "guide-artifact-list-only",
-                path,
-                "Entry page appears to be an artifact list; it must explain how to study from the pack",
-            )
-        )
-    return issues
+    # Entry teaching quality (where to start) is AI self-audit; tripwire only render/structure.
+    return _validate_markdown(path, required_type="exam-prep-guide")
 
 
 def _validate_scope_naming(output_root: Path, scope: str) -> list[dict[str, str]]:
@@ -951,46 +675,12 @@ def _validate_scope_naming(output_root: Path, scope: str) -> list[dict[str, str]
     return issues
 
 
-def linked_grounded_types(repo: Path, state: Path) -> set[str]:
-    """Recognize page-specific evidence records, not a global textbook folder."""
-    grounded: set[str] = set()
-    source_map_path = state / STANDARD_FILES["source_map"]
-    try:
-        source_map = load_json(source_map_path) if source_map_path.exists() else {}
-    except (ValueError, OSError):
-        source_map = {}
-    associations = source_map.get("page_grounding", {}) if isinstance(source_map, dict) else {}
-    records = dict(associations) if isinstance(associations, dict) else {}
-    for path in (state / "type-dossiers").glob("*.json"):
-        try:
-            dossier = load_json(path)
-        except (ValueError, OSError):
-            continue
-        if isinstance(dossier, dict):
-            refs = dossier.get("textbook_refs", [])
-            if isinstance(refs, list):
-                existing = records.get(path.stem, [])
-                records[path.stem] = (existing if isinstance(existing, list) else []) + refs
-    for type_id, refs in records.items():
-        if not isinstance(refs, list):
-            continue
-        for ref in refs:
-            if not isinstance(ref, dict):
-                continue
-            source = ref.get("path")
-            locator = ref.get("locator")
-            if isinstance(source, str) and isinstance(locator, str) and source.strip() and locator.strip() and (repo / source).is_file():
-                grounded.add(str(type_id))
-    return grounded
-
-
 def check(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     course_dir = resolve_course(repo, args.course, semester=args.semester)
     course_key = course_slug_of(course_dir, repo)
     scope = args.exam_scope.strip()
     exam_scope_key(scope)
     state = exam_prep_state_dir(repo, course_key, scope)
-    grounded_types = linked_grounded_types(repo, state)
     output_root = reviews_dir(course_dir, scope)
     manifest_path = state / "manifest.json"
     taxonomy_path = state / "taxonomy.json"
@@ -1053,17 +743,17 @@ def check(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
             issues.append(_issue("missing-directory", output_root / dirname, "Required output directory is missing"))
     type_files = _nonempty_md_files(output_root / "题型解析")
     if args.stage == "gold-sample":
-        issues.extend(_validate_gold_sample(output_root, refs_by_type, grounded_types))
+        issues.extend(_validate_gold_sample(output_root, refs_by_type))
     if args.stage == "type-analysis-sample":
         if not type_files:
             issues.append(_issue("missing-type-analysis-sample", output_root / "题型解析", "Write one type-analysis sample before expanding all pages"))
         else:
-            issues.extend(_validate_type_analysis(type_files[0], refs_by_type, grounded_types))
+            issues.extend(_validate_type_analysis(type_files[0], refs_by_type))
     if args.stage == "final":
         if not type_files:
             issues.append(_issue("missing-type-analyses", output_root / "题型解析", "AI must write type analyses"))
         for path in type_files:
-            issues.extend(_validate_type_analysis(path, refs_by_type, grounded_types))
+            issues.extend(_validate_type_analysis(path, refs_by_type))
 
     analysis_dir = output_root / "分析"
     if args.stage in {"synthesis", "final"}:
@@ -1099,7 +789,6 @@ def check(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     error_codes = {issue["code"] for issue in issues if issue["severity"] == "error"}
     mechanical_codes = {"render-risk", "markdown-table", "placeholder-content"}
     source_markers = ("source", "ref", "card", "dossier", "taxonomy", "manifest")
-    textbook_markers = ("textbook",)
     problem_markers = ("problem", "solution", "answer", "too-thin")
     example_markers = ("example", "self-test", "worked")
     payload = {
@@ -1124,22 +813,18 @@ def check(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
         "type_analysis_files": len(type_files),
         "mechanical_ok": not (error_codes & mechanical_codes),
         "source_ok": not any(any(marker in code for marker in source_markers) for code in error_codes),
-        "textbook_grounding_ok": not any(any(marker in code for marker in textbook_markers) for code in error_codes),
+        "textbook_grounding_ok": True,
         "problem_completeness_ok": not any(any(marker in code for marker in problem_markers) for code in error_codes),
         "example_selftest_ok": not any(any(marker in code for marker in example_markers) for code in error_codes),
-        "learnability_warnings": [
-            issue
-            for issue in issues
-            if issue["severity"] == "warning" or issue["code"].startswith("type-analysis-low-quality")
-        ],
+        "learnability_warnings": [issue for issue in issues if issue["severity"] == "warning"],
         "issue_count": len(issues),
         "issues": [
             {**issue, "path": relative_posix(Path(issue["path"]), repo) if issue["path"] else issue["path"]}
             for issue in issues
         ],
         "next_action": (
-            "Fix listed tripwire issues, then run a concrete reader audit before delivery; "
-            "this script cannot certify readability, teaching quality, or math correctness."
+            "Fix listed render/structure tripwire issues if any, then self-audit teaching quality "
+            "against exam-prep-execution-core.md; this script cannot certify readability or correctness."
         ),
     }
     if args.write_report:

@@ -3,8 +3,9 @@
 Intent: build high-quality exam review material from messy past papers.
 
 Load `references/exam-prep-execution-core.md` first unless already supplied by the
-runtime activation context. It is the compact execution contract shared by runtimes;
-this command supplies detail, not a mandatory sequence of scripts or human approvals.
+runtime activation context. It is the authoritative writing and self-audit contract;
+this command supplies stage detail, not a substitute for that contract, and not a
+mandatory sequence of scripts or human approvals.
 
 Use when the user asks to:
 - 整理历年试卷为期中/期末复习资料
@@ -14,8 +15,8 @@ Use when the user asks to:
 Default route:
 - primary role: `review-coach`
 - work mode: editing teacher, not batch executor
-- scripts initialize workspace/state and run tripwire checks only
-- AI personally reads sources, writes Markdown body text, judges readability, revises, and reports reader audit
+- scripts initialize workspace/state and run render/structure tripwires only (they cannot score teaching quality or census-style section keywords)
+- AI personally reads sources, writes Markdown body text, self-audits against the execution core, revises, continues in authorized scope, and reports reader audit
 - subagents may draft正文 only from explicit task contracts; main agent must read back,审稿, and locally edit those drafts before delivery
 
 ## Choose The Work Mode
@@ -164,7 +165,7 @@ This section applies to a new full pipeline build, not mandatory state backfill 
 2. Create `.student-os/state/exam-prep/<course>/<scope>/type-dossiers/<type-id>.json`.
 3. Create `reviews/<scope>/题型备课卡/<type-id>.md`.
 4. The dossier must include recognition cues, variants, method cards, formula cards, pitfalls, source question refs, worked example candidates, self-test candidates, confidence, and insufficient-evidence notes.
-5. Worked examples and self-tests must all come from past-paper question refs in the dossier. Those machine refs stay in state/dossier JSON; human-facing Markdown cites the same source as readable text such as `2018-2019 第二学期 · 一.2`. They must be disjoint. Do not use 自编题、模拟题、改编题, or invented examples.
+5. Dossier `worked_example_candidates` / `self_test_candidates` machine refs stay past-paper `paper-card.json#…` identities and must be disjoint. Human-facing Markdown cites the same past papers as readable text such as `2018-2019 第二学期 · 一.2`. When the user explicitly authorizes teacher/textbook exercises, put those on the teaching page with accurate non-past-paper labels and record the authorization in `quality-standard.md` or dossier `insufficient_evidence_notes` — do **not** invent fake paper-card refs for them. Do not invent 自编题/改编题/原创题, and do not relabel authorized teacher mocks or textbook exercises as past papers.
 
 Check dossiers:
 
@@ -184,19 +185,19 @@ Then write `题型解析/*.md` as tutoring handout pages from the dossier. The d
 - Follow the agreed numbered teaching sequence. Teach recognition cues, necessary concepts at first use, operations/reasons, suitable demonstrations, real problems and transfer. Organize flexibly; these are teaching responsibilities, not eleven mandatory headings. Reusable quick-reference sections must not introduce a competing reading order.
 - Read authoritative material before explaining concepts. Keep precise evidence in the associated source map, dossier or appendix; the prose must explain the idea, not send the student to a slide position. For linked grounding use `page_grounding: {<type-id>: [{"path": "vault-relative/source.md", "locator": "section/figure/example"}]}` in source-map, or the same records in a dossier's `textbook_refs`. Old body citations remain supported.
 - Allocate past-paper problems across methods before writing: each method needs a teaching example and an independent self-test where available. The same problem with another solution is still a duplicate. Reduce counts and describe gaps when evidence is insufficient. Label minimal concept demonstrations as demonstrations, not past-paper questions or self-tests.
-- Put the actual past-paper problem text in the page. Source links alone are not enough.
+- Put the actual problem text in the page. Source links alone are not enough.
 - Explain textbook grounding precisely enough to study from it: prefer textbook/lecture subsection, figure number, problem diagram, or chapter anchor. Do not use answer keys as concept authority.
 - Use "action sentence + formula + short note": what to judge first, what to write next, how to substitute, how to check, and what to answer.
-- Default target: at least 5 worked examples and 4 self-tests. If past-paper evidence is insufficient, write `quality: needs-review` and explain `证据不足，需人工补充`.
-- Every example/self-test must cite a readable past-paper source such as `2024-2025 第二学期 · 一.2`; example sources and self-test sources must not overlap. Keep `.json#` refs out of human-facing Markdown.
-- Choose examples and self-tests to cover the method cards and common variants in the dossier, not just to fill a count. This coverage judgment is AI work: each worked example should name the method/variant it teaches, explain what to notice first, and include a transfer cue; each self-test should state which method/variant it trains. The checker only verifies source refs, de-duplication, required sections, and whether training targets are labeled.
+- Default target: at least 5 worked examples and 4 self-tests. If evidence is insufficient, reduce counts and state the gap; teaching quality is AI self-audit, not a tripwire quota.
+- Every example/self-test must cite a readable source matching its real role (past paper like `2024-2025 第二学期 · 一.2`, or an authorized teacher/textbook label when that pool was agreed). Example and self-test sources must not overlap. Keep `.json#` refs out of human-facing Markdown.
+- Choose examples and self-tests to cover the method cards and common variants in the dossier, not just to fill a count. This coverage judgment is AI work: each worked example should name the method/variant it teaches, explain what to notice first, and include a transfer cue; each self-test should state which method/variant it trains. The tripwire only checks render/structure facts (placeholders, math/tables, machine-ref leaks, author-invented labels, human-facing source-label overlap, scaffold/state integrity) — not training-target labels or teaching quality.
 - Do not copy a universal worked-solution paragraph across examples. Each solution must name the exact givens, the exact first relation, the exact computation, and the exact check for that problem.
 
 ## Check
 
-Before checking, read `references/exam-prep-gold-standard.md` sections **Evidence Reconciliation**, **Delegation And Integration**, and **Reader Audit** when those responsibilities apply. Reconcile changed source facts through the affected deep dive, type page, answer, formula card and entry; do not merely append a source column to stale content.
+Self-audit against `references/exam-prep-execution-core.md` first. When reconciling sources or auditing drafts, also use the matching sections of `references/exam-prep-gold-standard.md`. Reconcile changed source facts through the affected deep dive, type page, answer, formula card and entry; do not merely append a source column to stale content.
 
-Final check:
+Final tripwire (render/structure only — not teaching quality, section titles, or example counts):
 
 ```bash
 python student-os/scripts/exam_prep_check.py /path/to/vault \
@@ -206,23 +207,23 @@ python student-os/scripts/exam_prep_check.py /path/to/vault \
   --json --write-report
 ```
 
-Passing means the package passed tripwire evidence/structure/render checks. It does **not** prove readability, teaching quality, or mathematical correctness. Before reporting completion, run reader audit from `references/exam-prep-gold-standard.md`: read the entry and affected pages in numbered order, verify first-use concepts and method dependencies, and repair jumps or circular references in the prose or arrangement. Include concrete findings in the audit, not a claim that numbering proves learnability.
+Passing means scaffolds/render/structure did not obviously break. It does **not** prove readability, teaching quality, or mathematical correctness, and it does **not** require census skeleton keywords. Before reporting completion, finish the execution-core self-audit: read the entry and affected pages in numbered order, verify first-use concepts and method dependencies, and repair jumps or circular references in the prose. Include concrete findings, not a claim that numbering or `issue_count: 0` proves learnability.
 
 ## Hard Rules
 
+- Follow `references/exam-prep-execution-core.md`; do not reverse-engineer checker keywords for a green report.
 - Do not deliver only `题型频率统计.md`.
-- Do not treat `issue_count: 0` as proof of teaching quality; it is only mechanical acceptance.
-- Do not report a broad exam-prep request as complete without a concrete reader audit.
+- Do not treat `issue_count: 0` as proof of teaching quality; it is only a render/structure tripwire.
+- Do not report a broad exam-prep request as complete without a concrete reader audit against the execution core.
 - Do not use batch scripts or loops to generate lecture body text, example explanations, self-test answers, or guide prose.
 - Do not use batch regex scripts to patch teaching prose after tripwire failures; open the page, read the context, and edit the local paragraph/solution/answer yourself.
-- Do not bulk-generate the whole pack before a gold sample passes.
+- Do not bulk-generate the whole pack before a gold sample passes your self-audit.
 - Do not invent examples or self-tests. Default to disjoint past-paper questions. When the user explicitly includes teacher-listed textbook exercises, label those accurately and do not call them past papers; a continuing past-paper-only restriction still takes precedence and any pool expansion needs agreement.
 - Do not cite only paper-card refs without including usable problem text.
 - Do not reuse the same past-paper question as both a worked example and a self-test.
 - For a new full pipeline build, prepare the matching type dossier before the type-analysis page. Existing-page or teacher-list-led revisions do not require recreating that pipeline.
-- Do not use vague textbook grounding such as only "§2"; cite the usable section, figure, problem diagram, or lecture location when available.
 - Do not mark AI output as human verified.
-- Do not let scripts decide complex semantics.
+- Do not let scripts decide teaching semantics.
 - Do not let subagent drafts enter the final pack without main-agent reader audit and local edits where needed.
 - If source format is chaotic, spend effort on `试卷精析` and `paper-cards` first.
 - If a generated page feels unreadable, fix the prose and examples directly; do not hide behind a passing tripwire report.
