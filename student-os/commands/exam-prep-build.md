@@ -165,7 +165,7 @@ This section applies to a new full pipeline build, not mandatory state backfill 
 2. Create `.student-os/state/exam-prep/<course>/<scope>/type-dossiers/<type-id>.json`.
 3. Create `reviews/<scope>/题型备课卡/<type-id>.md`.
 4. The dossier must include recognition cues, variants, method cards, formula cards, pitfalls, source question refs, worked example candidates, self-test candidates, confidence, and insufficient-evidence notes.
-5. Worked examples and self-tests must all come from past-paper question refs in the dossier. Those machine refs stay in state/dossier JSON; human-facing Markdown cites the same source as readable text such as `2018-2019 第二学期 · 一.2`. They must be disjoint. Do not use 自编题、模拟题、改编题, or invented examples.
+5. Worked examples and self-tests must all come from past-paper question refs in the dossier unless the user explicitly authorized teacher/textbook exercises for that pool. Those machine refs stay in state/dossier JSON; human-facing Markdown cites the same source as readable text such as `2018-2019 第二学期 · 一.2`. They must be disjoint. Do not invent 自编题/改编题/原创题, and do not relabel authorized teacher mocks or textbook exercises as past papers.
 
 Check dossiers:
 

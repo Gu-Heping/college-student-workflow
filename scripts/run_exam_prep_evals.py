@@ -653,10 +653,26 @@ def verify_type_dossier_rejects_bad_refs_and_overlap(tmp_root: Path) -> None:
 def verify_type_analysis_rejects_fabricated_and_duplicate_sources(tmp_root: Path) -> None:
     vault, _ = verify_init_and_initial_failure(tmp_root)
     write_ai_outputs(vault)
-    for path in (vault / "courses" / "linear-algebra" / "reviews" / "期末" / "试卷精析").glob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text + "\n## 跨卷关系\n\n原题复现：依据 2024-2025 期末 · 一 和 2025-2026 期末 · 一 判断同型变式。\n", encoding="utf-8", newline="\n")
+    add_cross_paper_backfill(vault)
     type_page = vault / "courses" / "linear-algebra" / "reviews" / "期末" / "题型解析" / "01-matrix-equation.md"
+    # Authorized teacher mock label must not trip the fabricated-question regex.
+    ok_text = type_page.read_text(encoding="utf-8") + "\n来源说明：用户授权的教师指定模拟题仅作补充练习，不标为往年卷。\n"
+    write_text(type_page, ok_text)
+    ok = run_student_script(
+        "exam_prep_check.py",
+        str(vault),
+        "--course",
+        "linear-algebra",
+        "--exam-scope",
+        "期末",
+        "--stage",
+        "final",
+        "--json",
+        cwd=ROOT,
+    )
+    if ok.get("ok") is not True:
+        raise AssertionError(f"Authorized 模拟题 label must not fail tripwire: {ok}")
+
     text = type_page.read_text(encoding="utf-8")
     text = text.replace("2025-2026 期末 · 一", "2024-2025 期末 · 一", 1)
     text += "\n补充：禁止出现的自编题。\n"

@@ -54,7 +54,9 @@ BROKEN_PROSE_RE = re.compile(
     r"\\end\*\*Transfer|无\*\*Transfer|\*\*Answer\*\*：?\s*\$[^\n]{0,80}>\s*\*\*Check|验\*\*Transfer|\*\*(?:First look|Answer|Check|Transfer)\*\*[^\n]{0,2}\*\*(?:First look|Answer|Check|Transfer)\*\*",
     re.I,
 )
-FABRICATED_QUESTION_RE = re.compile(r"(自编题|模拟题|改编题|原创题)")
+# Author-invented labels only. Do not match bare 模拟题 — authorized teacher mock
+# papers are often labelled that way and must follow execution-core source roles.
+FABRICATED_QUESTION_RE = re.compile(r"(自编题|改编题|原创题)")
 CONFIDENCE_ALLOWED = {"high", "medium", "low", "uncertain", "needs-review"}
 REPEAT_STATUS_ALLOWED = {
     "unknown-pending-cross-paper-analysis",
