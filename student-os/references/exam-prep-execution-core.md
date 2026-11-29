@@ -1,41 +1,73 @@
 # Exam preparation: execution core
 
-Use these rules when building or improving examination study material. For other
-Student OS tasks, follow the appropriate route in SKILL.md instead.
+Use this short contract when building or improving examination study material.
+For other Student OS tasks, follow SKILL.md instead.
 
-- Work as an editor and teacher, not a batch report generator. Read the relevant
-  textbook/course material, actual examination questions and answers before writing.
-  Reference material is not automatically an editing target.
-- Write for a student who has not attended class: explain necessary concepts and
-  operations before using them. Teach method selection, conditions, steps and reasons,
-  then demonstrate them on a complete question. A compressed formula is not teaching.
-- Arrange one coherent reading/cramming sequence by knowledge and method dependencies.
-  Public page numbers mean reading order, not internal type IDs or frequency rank.
-- Questions must be present in readable prose, not replaced by links, JSON references,
-  OCR dumps or instructions to consult a card. Worked examples and independent tests
-  come from past papers, are disjoint, and both cover the methods being taught.
-  A concept demonstration may be invented only if clearly labelled as a demonstration;
-  it must not masquerade as a past-paper example or self-test. If the real pool is
-  insufficient, say so and reduce the selection; do not fabricate tests to meet a quota.
-- A new pack starts with one useful teaching page and its supporting paper analysis.
-  Read it back, correct it, then expand in small batches. Improving an existing page
-  does not require rebuilding the whole pipeline. Continue the authorized scope;
-  report a genuine blocker or unfinished work, not a fake completed pack.
-- Subagents may write drafts with clear source and page responsibilities. The main
-  agent reads back every changed teaching page from disk and checks cross-page flow.
-  Never use batch scripts/regular expressions to splice explanations or answers into
-  finished prose. Precise renames and link updates are mechanical; teaching is not.
-- Audit as a reader solving the questions: can the student execute each operation,
-  follow the example to its actual answer, and solve the independent test? Recompute
-  results and reconcile conflicting answers across pages. Numerical spot checks are
-  not general proofs. Do not reconstruct an unreadable question from its answer and
-  claim source fidelity. Correct defects you find instead of waiting for the user.
-- Mechanical checks catch limited engineering errors only. A zero issue count,
-  completed state file, audit label or large file count is not evidence of readable,
-  mathematically correct material. Describe concrete pages read and corrections made.
-  AI review remains unverified; only explicit human source confirmation permits verified.
-- Honor current user feedback immediately. Persist reusable course preferences and
-  workflow failures at a suitable checkpoint without interrupting the actual repair.
-  Use the current conversation and readable artifacts; assume no hidden maintainer context.
+This file is the authoritative writing and self-audit contract. Prefer it over
+longer references when they conflict. Expand with
+`templates/exam-type-handout.md` and, when needed,
+`references/exam-prep-gold-standard.md` / reader-audit examples. Detail and
+stage commands live in `commands/exam-prep-build.md` — not in checker source.
 
-Read commands/exam-prep-build.md for task-specific details, not tool source code.
+## Writing principles (apply every page)
+
+1. **Reader.** Write for someone who missed lectures and homework. At first use,
+   explain the needed concept and demonstrate the operation; a formula list is
+   not teaching. After reading the page, they should be able to follow one
+   complete past-paper worked example.
+2. **Order.** Arrange one reading sequence by knowledge and method dependence.
+   Public numbers (`01-…`, `02-…`) are reading order, not frequency rank or
+   internal `exam_type_id`.
+3. **Problem text.** Human-facing pages must include a complete usable stem.
+   Links, JSON refs, OCR dumps, or “see the card” are not problems.
+4. **Method.** Teach when to use it, how to start, and why hard steps are valid.
+   Do not write hollow lines such as “pick the matching method on this page by
+   keywords.” Adapt calculation, proof, argument, or evidence forms to the
+   actual course.
+5. **Examples and self-tests.** Use past-paper questions; keep the two pools
+   disjoint; examples teach, self-tests independently check the same methods.
+   If the authentic pool is short, write fewer items and state the gap; never
+   fabricate questions to hit a count. Label concept demos as demos, not as
+   past papers or self-tests.
+6. **Sources first.** Read textbook/lecture material and the real papers/answers
+   before writing. A reference page is not an automatic edit target.
+
+## Self-audit (before calling a page done)
+
+Walk the page as that beginner and fix what fails:
+
+- Can each symbol and first operation be executed from the page alone?
+- Does the worked solution answer **this** problem’s givens and asks?
+- Is the self-test answer concrete (not “check the source / use the template”)?
+- Do neighboring numbered pages jump or loop on prerequisites?
+
+Recompute results where needed. Do not reconstruct an unreadable stem from its
+answer and claim source fidelity. Correct defects yourself; do not wait for the
+user to notice.
+
+## Autonomous loop
+
+Within the user’s already authorized scope:
+
+**write → self-audit → revise → continue expanding or closing.**
+
+- A sample/stage gate is **your** self-review, not a request for “continue?”
+- Ask the user only to change scope or to resolve a consequential source
+  ambiguity you cannot settle from readable vault files/images.
+- Improving an existing page does not require rebuilding the whole pipeline.
+- Subagents may draft under a clear source/page contract; the main agent must
+  read every changed teaching page from disk and edit locally before delivery.
+- Never batch-script or regex-splice teaching prose. Path renames may be
+  mechanical; teaching is not.
+- Apply user corrections immediately in the prose. Persist reusable preferences
+  in the course `quality-standard.md`, then continue under that standard. Do not
+  turn the task into a chat micro-edit desk.
+- Report a real blocker or unfinished work; never a fake completed pack.
+
+## Script boundary
+
+`exam_prep_check.py` is a render/structure tripwire only (broken math/tables,
+placeholders, machine-ref leaks, fabricated-question labels, source-label
+overlap, missing scaffold/state). `issue_count: 0` never means readable,
+teachable, or mathematically correct. Teaching quality is your self-audit
+against this contract. AI review stays unverified until a human confirms sources.

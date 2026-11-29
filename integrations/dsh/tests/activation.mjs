@@ -88,7 +88,9 @@ try {
   assert.equal(requests.length, 1, JSON.stringify(agent.session.snapshotEvents().slice(-6)))
   assert.equal(count(requests[0]), 1)
   assert.match(text(requests[0]), /# Loaded skill/)
-  assert.match(text(requests[0]), /do not fabricate tests/)
+  assert.match(text(requests[0]), /never\s+fabricate questions/)
+  assert.match(text(requests[0]), /Autonomous loop/)
+  assert.match(text(requests[0]), /issue_count: 0/)
   assert.equal((await execute(agent)).isError, false)
   const native = await ctx.tools.execute({
     agent, signal: new AbortController().signal, name: 'student_os_group_changes',

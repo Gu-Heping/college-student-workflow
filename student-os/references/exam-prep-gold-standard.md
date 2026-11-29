@@ -6,9 +6,15 @@ status: active
 
 # Exam Prep Gold Standard
 
-This is the agent-facing standard for building exam prep material. It is distilled from mature vault material patterns, but it must not copy private vault content into generated public artifacts.
+The authoritative short writing and self-audit contract is
+[exam-prep-execution-core.md](./exam-prep-execution-core.md). This file and
+[exam-prep-reader-audit-examples.md](./exam-prep-reader-audit-examples.md) expand
+and calibrate that contract; if they conflict, follow the execution core and the
+[handout writing reference](../templates/exam-type-handout.md).
 
-Use the [subject-neutral handout writing reference](../templates/exam-type-handout.md) and, when needed, [entry reference](../templates/exam-prep-entry.md). They are neither fixed forms nor ready-made course material. Adapt the teaching approach to the actual task: calculation, proof, argument, evidence interpretation and experimental design need not share a formula-driven lesson structure. When feedback changes the desired structure or depth, edit the actual teaching page and carry that choice through the remaining relevant pages. Do not substitute a new rule or feedback record for the requested revision.
+This is distilled from mature vault material patterns, but it must not copy private vault content into generated public artifacts.
+
+Use the handout reference and, when needed, [entry reference](../templates/exam-prep-entry.md). They are neither fixed forms nor ready-made course material. Adapt the teaching approach to the actual task: calculation, proof, argument, evidence interpretation and experimental design need not share a formula-driven lesson structure. When feedback changes the desired structure or depth, edit the actual teaching page and carry that choice through the remaining relevant pages. Do not substitute a new rule or feedback record for the requested revision.
 
 ## Core Principle
 

@@ -3,8 +3,9 @@
 Intent: build high-quality exam review material from messy past papers.
 
 Load `references/exam-prep-execution-core.md` first unless already supplied by the
-runtime activation context. It is the compact execution contract shared by runtimes;
-this command supplies detail, not a mandatory sequence of scripts or human approvals.
+runtime activation context. It is the authoritative writing and self-audit contract;
+this command supplies stage detail, not a substitute for that contract, and not a
+mandatory sequence of scripts or human approvals.
 
 Use when the user asks to:
 - 整理历年试卷为期中/期末复习资料
@@ -14,8 +15,8 @@ Use when the user asks to:
 Default route:
 - primary role: `review-coach`
 - work mode: editing teacher, not batch executor
-- scripts initialize workspace/state and run tripwire checks only
-- AI personally reads sources, writes Markdown body text, judges readability, revises, and reports reader audit
+- scripts initialize workspace/state and run render/structure tripwires only (they cannot score teaching quality or census-style section keywords)
+- AI personally reads sources, writes Markdown body text, self-audits against the execution core, revises, continues in authorized scope, and reports reader audit
 - subagents may draft正文 only from explicit task contracts; main agent must read back,审稿, and locally edit those drafts before delivery
 
 ## Choose The Work Mode
@@ -194,9 +195,9 @@ Then write `题型解析/*.md` as tutoring handout pages from the dossier. The d
 
 ## Check
 
-Before checking, read `references/exam-prep-gold-standard.md` sections **Evidence Reconciliation**, **Delegation And Integration**, and **Reader Audit** when those responsibilities apply. Reconcile changed source facts through the affected deep dive, type page, answer, formula card and entry; do not merely append a source column to stale content.
+Self-audit against `references/exam-prep-execution-core.md` first. When reconciling sources or auditing drafts, also use the matching sections of `references/exam-prep-gold-standard.md`. Reconcile changed source facts through the affected deep dive, type page, answer, formula card and entry; do not merely append a source column to stale content.
 
-Final check:
+Final tripwire (render/structure only — not teaching quality, section titles, or example counts):
 
 ```bash
 python student-os/scripts/exam_prep_check.py /path/to/vault \
@@ -206,23 +207,23 @@ python student-os/scripts/exam_prep_check.py /path/to/vault \
   --json --write-report
 ```
 
-Passing means the package passed tripwire evidence/structure/render checks. It does **not** prove readability, teaching quality, or mathematical correctness. Before reporting completion, run reader audit from `references/exam-prep-gold-standard.md`: read the entry and affected pages in numbered order, verify first-use concepts and method dependencies, and repair jumps or circular references in the prose or arrangement. Include concrete findings in the audit, not a claim that numbering proves learnability.
+Passing means scaffolds/render/structure did not obviously break. It does **not** prove readability, teaching quality, or mathematical correctness, and it does **not** require census skeleton keywords. Before reporting completion, finish the execution-core self-audit: read the entry and affected pages in numbered order, verify first-use concepts and method dependencies, and repair jumps or circular references in the prose. Include concrete findings, not a claim that numbering or `issue_count: 0` proves learnability.
 
 ## Hard Rules
 
+- Follow `references/exam-prep-execution-core.md`; do not reverse-engineer checker keywords for a green report.
 - Do not deliver only `题型频率统计.md`.
-- Do not treat `issue_count: 0` as proof of teaching quality; it is only mechanical acceptance.
-- Do not report a broad exam-prep request as complete without a concrete reader audit.
+- Do not treat `issue_count: 0` as proof of teaching quality; it is only a render/structure tripwire.
+- Do not report a broad exam-prep request as complete without a concrete reader audit against the execution core.
 - Do not use batch scripts or loops to generate lecture body text, example explanations, self-test answers, or guide prose.
 - Do not use batch regex scripts to patch teaching prose after tripwire failures; open the page, read the context, and edit the local paragraph/solution/answer yourself.
-- Do not bulk-generate the whole pack before a gold sample passes.
+- Do not bulk-generate the whole pack before a gold sample passes your self-audit.
 - Do not invent examples or self-tests. Default to disjoint past-paper questions. When the user explicitly includes teacher-listed textbook exercises, label those accurately and do not call them past papers; a continuing past-paper-only restriction still takes precedence and any pool expansion needs agreement.
 - Do not cite only paper-card refs without including usable problem text.
 - Do not reuse the same past-paper question as both a worked example and a self-test.
 - For a new full pipeline build, prepare the matching type dossier before the type-analysis page. Existing-page or teacher-list-led revisions do not require recreating that pipeline.
-- Do not use vague textbook grounding such as only "§2"; cite the usable section, figure, problem diagram, or lecture location when available.
 - Do not mark AI output as human verified.
-- Do not let scripts decide complex semantics.
+- Do not let scripts decide teaching semantics.
 - Do not let subagent drafts enter the final pack without main-agent reader audit and local edits where needed.
 - If source format is chaotic, spend effort on `试卷精析` and `paper-cards` first.
 - If a generated page feels unreadable, fix the prose and examples directly; do not hide behind a passing tripwire report.
